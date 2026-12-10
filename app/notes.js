@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   CalendarDays,
@@ -67,9 +67,11 @@ export default function NotesScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [formErr, setFormErr] = useState(null);
 
-  useEffect(() => {
-    fetchNotes();
-  }, [fetchNotes]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchNotes();
+    }, [fetchNotes])
+  );
 
   const assigneeOptions = useMemo(
     () =>

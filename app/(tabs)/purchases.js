@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import {
   Building2,
   Plus,
@@ -86,9 +87,11 @@ export default function PurchasesTabScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  useEffect(() => {
-    fetchPurchases();
-  }, [fetchPurchases]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPurchases();
+    }, [fetchPurchases])
+  );
 
   const totals = useMemo(() => {
     return purchases.reduce(

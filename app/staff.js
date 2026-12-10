@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Briefcase,
@@ -72,9 +72,11 @@ export default function StaffListScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  useEffect(() => {
-    fetchStaffOverview();
-  }, [fetchStaffOverview]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchStaffOverview();
+    }, [fetchStaffOverview])
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);

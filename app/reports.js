@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
@@ -148,9 +148,11 @@ export default function ReportsScreen() {
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
-  useEffect(() => {
-    fetchReport({ mode, date: selectedDate, month: selectedMonth });
-  }, [mode, selectedDate, selectedMonth, fetchReport]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchReport({ mode, date: selectedDate, month: selectedMonth });
+    }, [mode, selectedDate, selectedMonth, fetchReport])
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);

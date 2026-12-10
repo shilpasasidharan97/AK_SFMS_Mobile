@@ -28,6 +28,7 @@ import {
 import { useTheme } from '../../src/context/ThemeContext';
 import { useAuthStore } from '../../src/store/authStore';
 import { useDashboardStore } from '../../src/store/dashboardStore';
+import { useNotificationStore } from '../../src/store/notificationStore';
 import { SurfaceCard } from '../../src/components/ui/SurfaceCard';
 import { Badge } from '../../src/components/ui/Badge';
 import { AppButton } from '../../src/components/ui/AppButton';
@@ -50,6 +51,8 @@ export default function MoreScreen() {
   const user = useAuthStore((s) => s.currentUser);
   const logout = useAuthStore((s) => s.logout);
   const resetDashboard = useDashboardStore((s) => s.reset);
+  const unregisterPushToken = useNotificationStore((s) => s.unregisterPushToken);
+  const resetNotifications = useNotificationStore((s) => s.reset);
 
   const [passwordSheetOpen, setPasswordSheetOpen] = useState(false);
 
@@ -172,7 +175,9 @@ export default function MoreScreen() {
         text: 'Sign Out',
         style: 'destructive',
         onPress: async () => {
+          await unregisterPushToken();
           resetDashboard();
+          resetNotifications();
           await logout();
         },
       },

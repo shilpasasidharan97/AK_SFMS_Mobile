@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import {
   Camera,
   ImageIcon,
@@ -83,9 +84,11 @@ export default function ExpensesScreen() {
   // Full-screen Receipt Preview Modal
   const [viewerUrl, setViewerUrl] = useState(null);
 
-  useEffect(() => {
-    fetchExpenses();
-  }, [fetchExpenses]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchExpenses();
+    }, [fetchExpenses])
+  );
 
   const quickCategories = useMemo(
     () => categories.filter((c) => c.show_in_quick_expense),

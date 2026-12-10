@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -11,11 +11,12 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   TriangleExclamationPoint,
   ArrowDownLeft,
   ArrowUpRight,
+  Bell,
   CalendarDays,
   Pin,
   RefreshCw,
@@ -24,6 +25,7 @@ import {
 import { useTheme } from '../../src/context/ThemeContext';
 import { useAuthStore } from '../../src/store/authStore';
 import { useDashboardStore } from '../../src/store/dashboardStore';
+import { useNotificationStore } from '../../src/store/notificationStore';
 import { SurfaceCard } from '../../src/components/ui/SurfaceCard';
 import { Badge } from '../../src/components/ui/Badge';
 import { ThemeTogglePill } from '../../src/components/ui/ThemeTogglePill';
@@ -102,6 +104,8 @@ export default function DashboardScreen() {
   const isRefreshing = useDashboardStore((s) => s.isRefreshing);
   const error = useDashboardStore((s) => s.error);
   const fetchSummary = useDashboardStore((s) => s.fetchSummary);
+  const unreadNotifs = useNotificationStore((s) => s.unreadCount);
+  const fetchUnreadCount = useNotificationStore((s) => s.fetchUnreadCount);
 
   const role = user?.role || 'STAFF';
   const isOwner = role === 'OWNER';
@@ -109,15 +113,23 @@ export default function DashboardScreen() {
   const displayRole = user?.designation_name || (isOwner ? 'Owner' : role);
   const firstName = (user?.name || user?.username || 'Team').split(' ')[0];
 
-  useEffect(() => {
-    if (user?.id) {
-      fetchSummary();
-    }
-  }, [user?.id, fetchSummary]);
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.id) {
+        fetchSummary({ refresh: Boolean(useDashboardStore.getState().summary) });
+        if (isOwner) {
+          fetchUnreadCount();
+        }
+      }
+    }, [user?.id, isOwner, fetchSummary, fetchUnreadCount])
+  );
 
   const handleRefresh = () => {
     haptics.light();
     fetchSummary({ refresh: true });
+    if (isOwner) {
+      fetchUnreadCount();
+    }
   };
 
   const dailyRevenue = Number(summary?.daily_revenue || 0);
@@ -173,7 +185,38 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          <ThemeTogglePill />
+          <View style={styles.headerActions}>
+            {isOwner ? (
+              <Pressable
+                onPress={() => {
+                  haptics.light();
+                  router.push('/notifications');
+                }}
+                accessibilityLabel="Owner Notifications"
+                style={({ pressed }) => [
+                  styles.bellBtn,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: unreadNotifs > 0 ? colors.primaryBorder : colors.border,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Bell
+                  size={18}
+                  color={unreadNotifs > 0 ? colors.primary : colors.textSecondary}
+                />
+                {unreadNotifs > 0 ? (
+                  <View style={[styles.bellBadge, { backgroundColor: colors.danger }]}>
+                    <Text style={styles.bellBadgeText}>
+                      {unreadNotifs > 99 ? '99+' : unreadNotifs}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : null}
+            <ThemeTogglePill />
+          </View>
         </View>
 
         {/* Network Error Banner */}
@@ -409,6 +452,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  bellBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: RADII.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 99,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellBadgeText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: '900',
   },
   akMiniBadge: {
     width: 44,

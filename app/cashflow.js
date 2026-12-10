@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowDownLeft,
   ArrowLeft,
@@ -60,9 +60,11 @@ export default function CashFlowScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  useEffect(() => {
-    fetchLedger();
-  }, [fetchLedger]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchLedger();
+    }, [fetchLedger])
+  );
 
   const latest = ledger[0] || null;
 

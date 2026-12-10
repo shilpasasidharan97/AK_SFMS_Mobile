@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import {
   Banknote,
   CircleCheck,
@@ -92,13 +93,12 @@ export default function DailyBillingScreen() {
   const [auditModalDate, setAuditModalDate] = useState(null);
   const [auditLoading, setAuditLoading] = useState(false);
 
-  useEffect(() => {
-    fetchBillings();
-  }, [fetchBillings]);
-
-  useEffect(() => {
-    fetchDaySummary(selectedDate);
-  }, [selectedDate, fetchDaySummary]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchBillings();
+      fetchDaySummary(selectedDate);
+    }, [fetchBillings, fetchDaySummary, selectedDate])
+  );
 
   const existingRecord = useMemo(
     () => billings.find((b) => b.date === selectedDate) || null,

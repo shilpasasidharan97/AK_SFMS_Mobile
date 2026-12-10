@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Banknote,
@@ -77,7 +77,7 @@ export default function SalaryScreen() {
   const [disbursing, setDisbursing] = useState(false);
   const [payErr, setPayErr] = useState(null);
 
-  // Auto-compute current month automatically when opening Salary Processing!
+  // Auto-compute current month on mount & refresh slips whenever screen gains focus
   useEffect(() => {
     const boot = async () => {
       if (!autoComputedRef.current) {
@@ -89,6 +89,14 @@ export default function SalaryScreen() {
     };
     boot();
   }, [currentMonth, generateSalaries]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (autoComputedRef.current) {
+        fetchStaffOverview();
+      }
+    }, [fetchStaffOverview])
+  );
 
   const staffMap = useMemo(() => {
     const m = {};

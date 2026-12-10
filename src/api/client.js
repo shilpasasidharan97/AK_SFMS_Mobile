@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { appConfig } from '../constants/appConfig';
 import { authStorage } from '../utils/authStorage';
+import { useNetworkStore } from '../store/networkStore';
 
 let unauthorizedHandler = null;
 
@@ -28,12 +29,21 @@ client.interceptors.request.use(
 );
 
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (useNetworkStore.getState().serverUnreachable) {
+      useNetworkStore.getState().setServerUnreachable(false);
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
     const reqUrl = originalRequest?.url || '';
     const isAuthEndpoint =
       reqUrl.includes('auth/login/') || reqUrl.includes('auth/token/refresh/');
+
+    if (!error.response && error.code !== 'ERR_CANCELED') {
+      useNetworkStore.getState().setServerUnreachable(true);
+    }
 
     if (
       error.response &&

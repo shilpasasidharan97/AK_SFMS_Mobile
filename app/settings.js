@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Briefcase,
@@ -80,11 +80,13 @@ export default function SettingsScreen() {
   const [catSubmitting, setCatSubmitting] = useState(false);
   const [catErr, setCatErr] = useState(null);
 
-  useEffect(() => {
-    if (isOwner) {
-      fetchAdminSettings();
-    }
-  }, [isOwner, fetchAdminSettings]);
+  useFocusEffect(
+    useCallback(() => {
+      if (isOwner) {
+        fetchAdminSettings();
+      }
+    }, [isOwner, fetchAdminSettings])
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);

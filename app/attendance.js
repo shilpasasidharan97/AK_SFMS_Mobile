@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -67,9 +67,11 @@ export default function AttendanceScreen() {
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState(null); // { type: 'ok'|'err', msg }
 
-  useEffect(() => {
-    fetchStaffOverview();
-  }, [fetchStaffOverview]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchStaffOverview();
+    }, [fetchStaffOverview])
+  );
 
   const activeStaff = useMemo(
     () => staffList.filter((s) => s.is_active !== false),

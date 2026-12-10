@@ -6,6 +6,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 import { useAuthStore } from '../src/store/authStore';
 import { appConfig } from '../src/constants/appConfig';
+import { OwnerNotificationWatcher } from '../src/components/OwnerNotificationWatcher';
+import { OfflineOverlay } from '../src/components/OfflineOverlay';
 
 export function ErrorBoundary({ error, retry }) {
   return (
@@ -66,7 +68,11 @@ function RootNavigator() {
         <Stack.Screen name="notes" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="reports" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
       </Stack>
+
+      <OwnerNotificationWatcher />
+      <OfflineOverlay />
 
       {!isHydrated ? (
         <View style={[styles.bootOverlay, { backgroundColor: colors.bg }]}>

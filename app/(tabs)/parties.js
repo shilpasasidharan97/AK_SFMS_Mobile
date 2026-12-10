@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -99,9 +99,11 @@ export default function PartiesHubScreen() {
   const [paySubmitting, setPaySubmitting] = useState(false);
   const [payError, setPayError] = useState(null);
 
-  useEffect(() => {
-    fetchPartiesDirectory();
-  }, [fetchPartiesDirectory]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPartiesDirectory();
+    }, [fetchPartiesDirectory])
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);

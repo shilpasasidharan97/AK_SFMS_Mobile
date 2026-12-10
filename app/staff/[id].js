@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Briefcase,
@@ -106,9 +106,11 @@ export default function StaffDetailScreen() {
   const [advSubmitting, setAdvSubmitting] = useState(false);
   const [advErr, setAdvErr] = useState(null);
 
-  useEffect(() => {
-    fetchStaffOverview();
-  }, [fetchStaffOverview]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchStaffOverview();
+    }, [fetchStaffOverview])
+  );
 
   const member = useMemo(
     () => staffList.find((s) => String(s.id) === String(staffId)) || null,

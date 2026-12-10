@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -118,14 +118,16 @@ export default function VendorDetailScreen() {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editErr, setEditErr] = useState(null);
 
-  useEffect(() => {
-    if (vendorId) {
-      fetchVendorDetail(vendorId);
-      if (vendorTypes.length === 0) {
-        fetchPartiesDirectory();
+  useFocusEffect(
+    useCallback(() => {
+      if (vendorId) {
+        fetchVendorDetail(vendorId);
+        if (vendorTypes.length === 0) {
+          fetchPartiesDirectory();
+        }
       }
-    }
-  }, [vendorId, fetchVendorDetail, fetchPartiesDirectory, vendorTypes.length]);
+    }, [vendorId, fetchVendorDetail, fetchPartiesDirectory, vendorTypes.length])
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);
