@@ -88,10 +88,23 @@ export default function MoreScreen() {
             id: 'staff',
             title: 'Staff Profiles',
             sub: 'Hourly rates',
-            phase: 'Phase 4',
+            route: '/staff',
             Icon: UsersRound,
             tint: colors.info,
             bg: colors.infoSoft,
+          },
+        ]
+      : []),
+    ...(!isOwner && user?.staff_profile_id
+      ? [
+          {
+            id: 'my-profile',
+            title: 'My Profile',
+            sub: 'Calendar & salary',
+            route: `/staff/${user.staff_profile_id}`,
+            Icon: UserCheck,
+            tint: colors.primary,
+            bg: colors.primarySoft,
           },
         ]
       : []),
@@ -101,7 +114,7 @@ export default function MoreScreen() {
             id: 'attendance',
             title: 'Attendance',
             sub: 'Roll-call & hours',
-            phase: 'Phase 4',
+            route: '/attendance',
             Icon: CalendarCheck2,
             tint: colors.primary,
             bg: colors.primarySoft,
@@ -114,7 +127,7 @@ export default function MoreScreen() {
             id: 'salary',
             title: 'Salary Payroll',
             sub: 'Cash & bank pay',
-            phase: 'Phase 4',
+            route: '/salary',
             Icon: CreditCard,
             tint: colors.warning,
             bg: colors.warningSoft,

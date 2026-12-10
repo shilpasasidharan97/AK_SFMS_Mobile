@@ -2,8 +2,10 @@ export { default as ArrowDownLeft } from 'lucide-react-native/icons/arrow-down-l
 export { default as ArrowLeft } from 'lucide-react-native/icons/arrow-left';
 export { default as ArrowRight } from 'lucide-react-native/icons/arrow-right';
 export { default as ArrowUpRight } from 'lucide-react-native/icons/arrow-up-right';
+export { default as BadgeCheck } from 'lucide-react-native/icons/badge-check';
 export { default as Banknote } from 'lucide-react-native/icons/banknote';
 export { default as BookOpen } from 'lucide-react-native/icons/book-open';
+export { default as Briefcase } from 'lucide-react-native/icons/briefcase';
 export { default as Building } from 'lucide-react-native/icons/building';
 export { default as Building2 } from 'lucide-react-native/icons/building-2';
 export { default as CalendarCheck2 } from 'lucide-react-native/icons/calendar-check-2';
@@ -17,11 +19,13 @@ export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right
 export { default as ChevronUp } from 'lucide-react-native/icons/chevron-up';
 export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as CircleExclamationPoint } from 'lucide-react-native/icons/circle-exclamation-point';
+export { default as CircleX } from 'lucide-react-native/icons/circle-x';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
 export { default as Eye } from 'lucide-react-native/icons/eye';
 export { default as EyeOff } from 'lucide-react-native/icons/eye-off';
 export { default as FileText } from 'lucide-react-native/icons/file-text';
+export { default as HandCoins } from 'lucide-react-native/icons/hand-coins';
 export { default as History } from 'lucide-react-native/icons/history';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as ImageIcon } from 'lucide-react-native/icons/image';
