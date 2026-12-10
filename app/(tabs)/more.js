@@ -140,7 +140,7 @@ export default function MoreScreen() {
             id: 'notes',
             title: 'Notes & Alerts',
             sub: 'Pinned reminders',
-            phase: 'Phase 5',
+            route: '/notes',
             Icon: StickyNote,
             tint: colors.warning,
             bg: colors.warningSoft,
@@ -153,34 +153,29 @@ export default function MoreScreen() {
             id: 'reports',
             title: 'Reports',
             sub: 'CSV & PDF share',
-            phase: 'Phase 5',
+            route: '/reports',
             Icon: ChartColumn,
             tint: colors.danger,
             bg: colors.dangerSoft,
           },
+          {
+            id: 'settings',
+            title: 'Shop Admin',
+            sub: 'Users & audit',
+            route: '/settings',
+            Icon: Settings,
+            tint: colors.textSecondary,
+            bg: colors.surfaceAlt,
+          },
         ]
       : []),
-    {
-      id: 'settings',
-      title: isOwner ? 'Shop Admin' : 'Preferences',
-      sub: isOwner ? 'Users & audit' : 'Profile & info',
-      phase: 'Phase 5',
-      Icon: isOwner ? Settings : UserCheck,
-      tint: colors.textSecondary,
-      bg: colors.surfaceAlt,
-    },
   ];
 
   const handleModulePress = (mod) => {
     haptics.light();
     if (mod.route) {
       router.push(mod.route);
-      return;
     }
-    Alert.alert(
-      `${mod.title} (${mod.phase})`,
-      `This native mobile module is scheduled in ${mod.phase} of our build plan and connects directly to your live AK backend APIs.`
-    );
   };
 
   const handleSignOut = () => {
