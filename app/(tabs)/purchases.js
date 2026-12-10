@@ -11,33 +11,31 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import {
-  ArrowLeft,
   Building2,
   Plus,
   ShoppingBag,
   Store,
   Trash2,
   TriangleExclamationPoint,
-} from '../src/components/ui/Icons';
-import { useTheme } from '../src/context/ThemeContext';
-import { useAuthStore } from '../src/store/authStore';
-import { useFinanceStore } from '../src/store/financeStore';
-import { SurfaceCard } from '../src/components/ui/SurfaceCard';
-import { Badge } from '../src/components/ui/Badge';
-import { AppInput } from '../src/components/ui/AppInput';
-import { AppButton } from '../src/components/ui/AppButton';
-import { DatePickerField } from '../src/components/ui/DatePickerField';
-import { SelectField } from '../src/components/ui/SelectField';
-import { SegmentControl } from '../src/components/ui/SegmentControl';
-import { BottomSheetModal } from '../src/components/ui/BottomSheetModal';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { ThemeTogglePill } from '../src/components/ui/ThemeTogglePill';
-import { RADII, TABULAR_NUMS } from '../src/constants/theme';
-import { formatCurrency } from '../src/utils/formatters';
-import { formatReadableDate, getTodayLocalStr } from '../src/utils/dateUtils';
-import { haptics } from '../src/utils/haptics';
+} from '../../src/components/ui/Icons';
+import { useTheme } from '../../src/context/ThemeContext';
+import { useAuthStore } from '../../src/store/authStore';
+import { useFinanceStore } from '../../src/store/financeStore';
+import { SurfaceCard } from '../../src/components/ui/SurfaceCard';
+import { Badge } from '../../src/components/ui/Badge';
+import { AppInput } from '../../src/components/ui/AppInput';
+import { AppButton } from '../../src/components/ui/AppButton';
+import { DatePickerField } from '../../src/components/ui/DatePickerField';
+import { SelectField } from '../../src/components/ui/SelectField';
+import { SegmentControl } from '../../src/components/ui/SegmentControl';
+import { BottomSheetModal } from '../../src/components/ui/BottomSheetModal';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { ThemeTogglePill } from '../../src/components/ui/ThemeTogglePill';
+import { RADII, TABULAR_NUMS } from '../../src/constants/theme';
+import { formatCurrency } from '../../src/utils/formatters';
+import { formatReadableDate, getTodayLocalStr } from '../../src/utils/dateUtils';
+import { haptics } from '../../src/utils/haptics';
 
 const TYPE_OPTIONS = [
   { value: 'Supplier', label: 'Supplier Purchase', subtitle: 'Link to a registered vendor ledger' },
@@ -58,10 +56,9 @@ const MODE_LABELS = {
   CREDIT: 'Credit',
 };
 
-export default function PurchasesScreen() {
+export default function PurchasesTabScreen() {
   const { theme } = useTheme();
   const { colors, shadow } = theme;
-  const router = useRouter();
   const user = useAuthStore((s) => s.currentUser);
   const isOwner = user?.role === 'OWNER';
 
@@ -75,7 +72,6 @@ export default function PurchasesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
 
-  // Add Purchase Sheet State (zero pre-selected dropdowns!)
   const [sheetOpen, setSheetOpen] = useState(false);
   const [date, setDate] = useState(getTodayLocalStr());
   const [purchaseType, setPurchaseType] = useState('');
@@ -85,7 +81,7 @@ export default function PurchasesScreen() {
   const [amount, setAmount] = useState('');
   const [paymentMode, setPaymentMode] = useState('');
   const [initialPaid, setInitialPaid] = useState('');
-  const [addToExpenseChoice, setAddToExpenseChoice] = useState(''); // 'YES' | 'NO' | ''
+  const [addToExpenseChoice, setAddToExpenseChoice] = useState('');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
@@ -150,7 +146,8 @@ export default function PurchasesScreen() {
   };
 
   const amountNum = parseFloat(amount);
-  const hasPartialInput = purchaseType === 'Supplier' && paymentMode !== 'CREDIT' && initialPaid.trim() !== '';
+  const hasPartialInput =
+    purchaseType === 'Supplier' && paymentMode !== 'CREDIT' && initialPaid.trim() !== '';
   const paidNowNum =
     paymentMode === 'CREDIT'
       ? 0
@@ -163,7 +160,10 @@ export default function PurchasesScreen() {
     (!Number.isFinite(paidNowNum) || paidNowNum < 0 || paidNowNum > amountNum);
 
   const needsExpenseChoice =
-    paymentMode !== '' && paymentMode !== 'CREDIT' && Number.isFinite(paidNowNum) && paidNowNum > 0;
+    paymentMode !== '' &&
+    paymentMode !== 'CREDIT' &&
+    Number.isFinite(paidNowNum) &&
+    paidNowNum > 0;
 
   const sourceValid =
     (purchaseType === 'Supplier' && String(vendorId).trim() !== '') ||
@@ -241,27 +241,13 @@ export default function PurchasesScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
-      {/* Stack Header */}
+      {/* Tab Header */}
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Pressable
-            onPress={() => {
-              haptics.light();
-              router.back();
-            }}
-            style={[
-              styles.backBtn,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <ArrowLeft size={20} color={colors.text} />
-          </Pressable>
-          <View>
-            <Text style={[styles.title, { color: colors.text }]}>Purchases</Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              Suppliers, Stock & Payables
-            </Text>
-          </View>
+        <View>
+          <Text style={[styles.title, { color: colors.text }]}>Purchases</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Suppliers, Stock & Payables
+          </Text>
         </View>
         <ThemeTogglePill />
       </View>
@@ -378,7 +364,6 @@ export default function PurchasesScreen() {
                   </View>
                 </View>
 
-                {/* Payment Progress Bar */}
                 <View style={styles.progressSection}>
                   <View style={[styles.progressTrack, { backgroundColor: colors.surfaceAlt }]}>
                     <View
@@ -411,9 +396,7 @@ export default function PurchasesScreen() {
                 <View style={styles.cardFooter}>
                   <View style={styles.badgesRow}>
                     <Badge label={MODE_LABELS[item.payment_mode] || item.payment_mode} tone="neutral" />
-                    {item.add_to_expense ? (
-                      <Badge label="In Expense" tone="info" />
-                    ) : null}
+                    {item.add_to_expense ? <Badge label="In Expense" tone="info" /> : null}
                   </View>
                   {isOwner ? (
                     <Pressable onPress={() => handleDelete(item)} hitSlop={8}>
@@ -605,27 +588,15 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 12,
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: RADII.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '900',
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 12,
     fontWeight: '600',
+    marginTop: 1,
   },
   scrollContent: {
     paddingHorizontal: 18,
@@ -738,7 +709,7 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 18,
-    bottom: 22,
+    bottom: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,

@@ -92,19 +92,18 @@ export default function ExpensesScreen() {
     [categories]
   );
 
-  // Exclude auto-only system categories (Salaries / Vendor Payments) when adding manual expense
+  // Match Web: show all expense categories returned by /api/v1/categories/
   const selectableCategories = useMemo(
     () =>
-      categories
-        .filter((c) => !['SALARIES', 'VENDOR_PAYMENTS'].includes(c.system_code || ''))
-        .map((c) => ({
-          value: c.id,
-          label: c.name,
-          subtitle: c.is_fixed && Number(c.fixed_amount) > 0
+      categories.map((c) => ({
+        value: c.id,
+        label: c.name,
+        subtitle:
+          c.is_fixed && Number(c.fixed_amount) > 0
             ? `Fixed default: ${formatCurrency(c.fixed_amount)}`
             : null,
-          raw: c,
-        })),
+        raw: c,
+      })),
     [categories]
   );
 

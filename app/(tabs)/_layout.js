@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   House,
   ReceiptText,
+  ShoppingBag,
   Wallet,
   Users,
 } from '../../src/components/ui/Icons';
@@ -16,7 +17,7 @@ import { haptics } from '../../src/utils/haptics';
 function TabIcon({ Icon, color, focused, activeBg }) {
   return (
     <View style={[styles.iconWrap, focused ? { backgroundColor: activeBg } : null]}>
-      <Icon size={20} color={color} strokeWidth={focused ? 2.4 : 2} />
+      <Icon size={19} color={color} strokeWidth={focused ? 2.4 : 2} />
     </View>
   );
 }
@@ -46,7 +47,7 @@ export default function TabsLayout() {
           paddingBottom: bottomPad,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '700',
           marginTop: 2,
         },
@@ -99,6 +100,21 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="purchases"
+        options={{
+          title: 'Purchases',
+          href: isManagerOrOwner ? undefined : null,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              Icon={ShoppingBag}
+              color={color}
+              focused={focused}
+              activeBg={colors.primarySoft}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="parties"
         options={{
           title: 'Parties',
@@ -133,9 +149,9 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   iconWrap: {
-    width: 42,
-    height: 30,
-    borderRadius: 12,
+    width: 34,
+    height: 28,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },

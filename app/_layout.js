@@ -56,7 +56,6 @@ function RootNavigator() {
       >
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="purchases" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="cashflow" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="customer/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="vendor/[id]" options={{ animation: 'slide_from_right' }} />

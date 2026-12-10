@@ -318,9 +318,9 @@ export default function PartiesHubScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={[styles.title, { color: colors.text }]}>Parties Khata</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Parties</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Customer Credit & Vendor Payables
+            Customers & Vendors
           </Text>
         </View>
         <ThemeTogglePill />

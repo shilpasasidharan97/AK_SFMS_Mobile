@@ -20,7 +20,6 @@ import {
   Moon,
   Server,
   Settings,
-  ShoppingBag,
   StickyNote,
   Sun,
   UserCheck,
@@ -60,19 +59,6 @@ export default function MoreScreen() {
   const displayRole = user?.designation_name || (isOwner ? 'Owner' : role);
 
   const launcherModules = [
-    ...(isManagerOrOwner
-      ? [
-          {
-            id: 'purchases',
-            title: 'Purchases',
-            sub: 'Suppliers & credit',
-            route: '/purchases',
-            Icon: ShoppingBag,
-            tint: colors.info,
-            bg: colors.infoSoft,
-          },
-        ]
-      : []),
     ...(isOwner
       ? [
           {
@@ -297,14 +283,8 @@ export default function MoreScreen() {
                   ]}
                 >
                   <SurfaceCard style={styles.tileCard}>
-                    <View style={styles.tileTop}>
-                      <View style={[styles.tileIcon, { backgroundColor: mod.bg }]}>
-                        <Icon size={20} color={mod.tint} />
-                      </View>
-                      <Badge
-                        label={mod.route ? 'Open' : mod.phase}
-                        tone={mod.route ? 'primary' : 'neutral'}
-                      />
+                    <View style={[styles.tileIcon, { backgroundColor: mod.bg }]}>
+                      <Icon size={20} color={mod.tint} />
                     </View>
                     <Text style={[styles.tileTitle, { color: colors.text }]}>
                       {mod.title}

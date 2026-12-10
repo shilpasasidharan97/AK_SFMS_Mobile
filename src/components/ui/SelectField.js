@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Check, ChevronDown, Search } from './Icons';
-import { BottomSheetModal } from './BottomSheetModal';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Check, ChevronDown, ChevronUp, Search } from './Icons';
 import { useTheme } from '../../context/ThemeContext';
 import { RADII } from '../../constants/theme';
 import { haptics } from '../../utils/haptics';
 
+/**
+ * Mobile-native inline expandable SelectField.
+ * Avoids nested React Native <Modal> bugs inside BottomSheetModal on iOS & Android.
+ */
 export function SelectField({
   label,
   value,
@@ -37,6 +40,15 @@ export function SelectField({
     );
   }, [options, query]);
 
+  const handleToggle = () => {
+    if (disabled) return;
+    haptics.light();
+    setOpen((prev) => {
+      if (prev) setQuery('');
+      return !prev;
+    });
+  };
+
   const handleSelect = (opt) => {
     haptics.light();
     onChange?.(opt.value, opt);
@@ -51,17 +63,14 @@ export function SelectField({
       ) : null}
 
       <Pressable
-        onPress={() => {
-          if (disabled) return;
-          haptics.light();
-          setOpen(true);
-        }}
+        onPress={handleToggle}
         disabled={disabled}
         style={({ pressed }) => [
           styles.field,
           {
             backgroundColor: disabled ? colors.bg : colors.surfaceAlt,
             borderColor: open ? colors.primary : colors.border,
+            borderWidth: open ? 1.5 : 1,
             opacity: disabled ? 0.65 : pressed ? 0.85 : 1,
           },
         ]}
@@ -76,81 +85,93 @@ export function SelectField({
         >
           {selectedOption ? selectedOption.label : placeholder}
         </Text>
-        <ChevronDown size={18} color={colors.textMuted} />
+        {open ? (
+          <ChevronUp size={18} color={colors.primary} />
+        ) : (
+          <ChevronDown size={18} color={colors.textMuted} />
+        )}
       </Pressable>
 
-      <BottomSheetModal
-        visible={open}
-        onClose={() => {
-          setQuery('');
-          setOpen(false);
-        }}
-        title={label || 'Select Option'}
-        subtitle={placeholder}
-      >
-        {searchable ? (
-          <View
-            style={[
-              styles.searchBar,
-              { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
-            ]}
-          >
-            <Search size={16} color={colors.textMuted} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search..."
-              placeholderTextColor={colors.textMuted}
-              style={[styles.searchInput, { color: colors.text }]}
-            />
-          </View>
-        ) : null}
+      {open ? (
+        <View
+          style={[
+            styles.dropdownPanel,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.borderStrong,
+            },
+          ]}
+        >
+          {searchable && options.length > 5 ? (
+            <View
+              style={[
+                styles.searchBar,
+                { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+              ]}
+            >
+              <Search size={15} color={colors.textMuted} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search..."
+                placeholderTextColor={colors.textMuted}
+                style={[styles.searchInput, { color: colors.text }]}
+              />
+            </View>
+          ) : null}
 
-        <View style={{ gap: 8 }}>
-          {filtered.length === 0 ? (
-            <Text style={[styles.empty, { color: colors.textMuted }]}>
-              No matching options found.
-            </Text>
-          ) : (
-            filtered.map((opt) => {
-              const isSelected = String(opt.value) === String(value);
-              return (
-                <Pressable
-                  key={String(opt.value)}
-                  onPress={() => handleSelect(opt)}
-                  style={({ pressed }) => [
-                    styles.optionRow,
-                    {
-                      backgroundColor: isSelected
-                        ? colors.primarySoft
-                        : colors.surfaceAlt,
-                      borderColor: isSelected ? colors.primaryBorder : colors.border,
-                      opacity: pressed ? 0.82 : 1,
-                    },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={[
-                        styles.optionLabel,
-                        { color: isSelected ? colors.primary : colors.text },
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                    {opt.subtitle ? (
-                      <Text style={[styles.optionSub, { color: colors.textSecondary }]}>
-                        {opt.subtitle}
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={styles.optionsScroll}
+            contentContainerStyle={styles.optionsContent}
+          >
+            {filtered.length === 0 ? (
+              <Text style={[styles.empty, { color: colors.textMuted }]}>
+                No options available.
+              </Text>
+            ) : (
+              filtered.map((opt) => {
+                const isSelected = String(opt.value) === String(value);
+                return (
+                  <Pressable
+                    key={String(opt.value)}
+                    onPress={() => handleSelect(opt)}
+                    style={({ pressed }) => [
+                      styles.optionRow,
+                      {
+                        backgroundColor: isSelected
+                          ? colors.primarySoft
+                          : colors.surfaceAlt,
+                        borderColor: isSelected ? colors.primaryBorder : 'transparent',
+                        opacity: pressed ? 0.82 : 1,
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={[
+                          styles.optionLabel,
+                          { color: isSelected ? colors.primary : colors.text },
+                        ]}
+                      >
+                        {opt.label}
                       </Text>
-                    ) : null}
-                  </View>
-                  {isSelected ? <Check size={18} color={colors.primary} /> : null}
-                </Pressable>
-              );
-            })
-          )}
+                      {opt.subtitle ? (
+                        <Text style={[styles.optionSub, { color: colors.textSecondary }]}>
+                          {opt.subtitle}
+                        </Text>
+                      ) : null}
+                    </View>
+                    {isSelected ? <Check size={17} color={colors.primary} /> : null}
+                  </Pressable>
+                );
+              })
+            )}
+          </ScrollView>
         </View>
-      </BottomSheetModal>
+      ) : null}
     </View>
   );
 }
@@ -167,7 +188,6 @@ const styles = StyleSheet.create({
   field: {
     minHeight: 52,
     borderRadius: RADII.md,
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
@@ -180,42 +200,54 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
+  dropdownPanel: {
+    marginTop: 6,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    padding: 8,
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    height: 44,
-    borderRadius: RADII.md,
+    height: 40,
+    borderRadius: RADII.sm,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    marginBottom: 12,
+    paddingHorizontal: 10,
+    marginBottom: 8,
   },
   searchInput: {
     flex: 1,
     fontSize: 14,
     fontWeight: '500',
   },
+  optionsScroll: {
+    maxHeight: 220,
+  },
+  optionsContent: {
+    gap: 6,
+  },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderRadius: RADII.md,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: RADII.sm,
     borderWidth: 1,
     gap: 10,
   },
   optionLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   optionSub: {
-    fontSize: 12,
+    fontSize: 11,
     marginTop: 2,
   },
   empty: {
     textAlign: 'center',
-    paddingVertical: 20,
+    paddingVertical: 14,
     fontSize: 13,
   },
 });

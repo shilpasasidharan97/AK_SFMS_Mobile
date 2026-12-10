@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -17,15 +17,9 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
-  ChevronRight,
-  KeyRound,
-  LayoutGrid,
   Pin,
-  ReceiptText,
   RefreshCw,
   TrendingUp,
-  Users,
-  Wallet,
 } from '../../src/components/ui/Icons';
 import { useTheme } from '../../src/context/ThemeContext';
 import { useAuthStore } from '../../src/store/authStore';
@@ -33,7 +27,6 @@ import { useDashboardStore } from '../../src/store/dashboardStore';
 import { SurfaceCard } from '../../src/components/ui/SurfaceCard';
 import { Badge } from '../../src/components/ui/Badge';
 import { ThemeTogglePill } from '../../src/components/ui/ThemeTogglePill';
-import { ChangePasswordSheet } from '../../src/components/ChangePasswordSheet';
 import { RADII, TABULAR_NUMS } from '../../src/constants/theme';
 import { formatCompactCurrency, formatCurrency } from '../../src/utils/formatters';
 import { formatReadableDate, getTimeGreeting, getTodayLocalStr } from '../../src/utils/dateUtils';
@@ -110,8 +103,6 @@ export default function DashboardScreen() {
   const error = useDashboardStore((s) => s.error);
   const fetchSummary = useDashboardStore((s) => s.fetchSummary);
 
-  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-
   const role = user?.role || 'STAFF';
   const isOwner = role === 'OWNER';
   const isManagerOrOwner = role === 'OWNER' || role === 'MANAGER';
@@ -139,68 +130,6 @@ export default function DashboardScreen() {
   const vendorPayable = Number(summary?.vendor_and_purchase_payable || 0);
   const salaryPayable = Number(summary?.pending_salaries_total || 0);
   const pinnedNotes = summary?.pinned_notes || [];
-
-  const quickActions = isManagerOrOwner
-    ? [
-        {
-          id: 'billing',
-          label: 'Billing',
-          icon: ReceiptText,
-          tint: colors.primary,
-          bg: colors.primarySoft,
-          onPress: () => router.push('/(tabs)/billing'),
-        },
-        {
-          id: 'expenses',
-          label: 'Expense',
-          icon: Wallet,
-          tint: colors.danger,
-          bg: colors.dangerSoft,
-          onPress: () => router.push('/(tabs)/expenses'),
-        },
-        {
-          id: 'parties',
-          label: 'Parties',
-          icon: Users,
-          tint: colors.info,
-          bg: colors.infoSoft,
-          onPress: () => router.push('/(tabs)/parties'),
-        },
-        {
-          id: 'more',
-          label: 'All Tools',
-          icon: LayoutGrid,
-          tint: colors.warning,
-          bg: colors.warningSoft,
-          onPress: () => router.push('/(tabs)/more'),
-        },
-      ]
-    : [
-        {
-          id: 'billing',
-          label: 'Billing',
-          icon: ReceiptText,
-          tint: colors.primary,
-          bg: colors.primarySoft,
-          onPress: () => router.push('/(tabs)/billing'),
-        },
-        {
-          id: 'password',
-          label: 'Password',
-          icon: KeyRound,
-          tint: colors.warning,
-          bg: colors.warningSoft,
-          onPress: () => setPasswordModalOpen(true),
-        },
-        {
-          id: 'more',
-          label: 'Account',
-          icon: LayoutGrid,
-          tint: colors.info,
-          bg: colors.infoSoft,
-          onPress: () => router.push('/(tabs)/more'),
-        },
-      ];
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -246,31 +175,6 @@ export default function DashboardScreen() {
 
           <ThemeTogglePill />
         </View>
-
-        {/* First-Login Security Nudge */}
-        {user?.is_first_login ? (
-          <Pressable
-            onPress={() => {
-              haptics.light();
-              setPasswordModalOpen(true);
-            }}
-            style={[
-              styles.nudgeBanner,
-              { backgroundColor: colors.warningSoft, borderColor: colors.warning },
-            ]}
-          >
-            <KeyRound size={18} color={colors.warning} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.nudgeTitle, { color: colors.text }]}>
-                Update your default password
-              </Text>
-              <Text style={[styles.nudgeSub, { color: colors.textSecondary }]}>
-                Tap here to set a personal password
-              </Text>
-            </View>
-            <ChevronRight size={18} color={colors.warning} />
-          </Pressable>
-        ) : null}
 
         {/* Network Error Banner */}
         {error ? (
@@ -353,40 +257,6 @@ export default function DashboardScreen() {
             </View>
           </View>
         </LinearGradient>
-
-        {/* Thumb-Zone Circular Quick Actions */}
-        <View style={styles.quickRow}>
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <Pressable
-                key={action.id}
-                onPress={() => {
-                  haptics.light();
-                  action.onPress();
-                }}
-                style={({ pressed }) => [
-                  styles.quickItem,
-                  { opacity: pressed ? 0.78 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.quickCircle,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={[styles.quickInner, { backgroundColor: action.bg }]}>
-                    <Icon size={20} color={action.tint} />
-                  </View>
-                </View>
-                <Text style={[styles.quickLabel, { color: colors.textSecondary }]}>
-                  {action.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
 
         {/* Role-Scoped Receivables & Payables Bento Cards */}
         {isManagerOrOwner ? (
@@ -517,11 +387,6 @@ export default function DashboardScreen() {
           </SurfaceCard>
         ) : null}
       </ScrollView>
-
-      <ChangePasswordSheet
-        visible={passwordModalOpen}
-        onClose={() => setPasswordModalOpen(false)}
-      />
     </SafeAreaView>
   );
 }

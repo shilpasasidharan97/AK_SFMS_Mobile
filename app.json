@@ -32,6 +32,16 @@
       "expo-secure-store",
       "@react-native-community/datetimepicker",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "102fd985-848d-4ebd-a85a-90a042872336"
+      }
+    }
   }
 }
