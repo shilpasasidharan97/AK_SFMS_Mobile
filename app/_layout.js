@@ -64,6 +64,9 @@ function RootNavigator() {
         <Stack.Screen name="staff/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="attendance" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="salary" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="notes" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="reports" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
       </Stack>
 
       {!isHydrated ? (
