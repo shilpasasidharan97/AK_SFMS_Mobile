@@ -60,6 +60,10 @@ function RootNavigator() {
         <Stack.Screen name="cashflow" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="customer/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="vendor/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="staff" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="staff/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="attendance" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="salary" options={{ animation: 'slide_from_right' }} />
       </Stack>
 
       {!isHydrated ? (
